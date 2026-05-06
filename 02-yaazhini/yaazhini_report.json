@@ -1,0 +1,147 @@
+{
+  "tool": "Yaazhini-style static analysis (Yaazhini non exécuté)",
+  "reason": "Le fichier yaazhini.exe fourni par l’utilisateur est non signé; l’analyse a donc été réalisée sans exécuter cet outil.",
+  "apk": {
+    "name": "DivaApplication.apk",
+    "package": "jakhar.aseem.diva",
+    "sha256": "5cefc51fce9bd760b92ab2340477f4dda84b4ae0c5d04a8c9493e4fe34fab7c5",
+    "md5": "82ab8b2193b3cfb1c737e3a786be363a",
+    "size_bytes": 1502294,
+    "file_count": 390
+  },
+  "artifacts": {
+    "classes_detected": [
+      "jakhar.aseem.diva.APICreds2Activity",
+      "jakhar.aseem.diva.APICredsActivity",
+      "jakhar.aseem.diva.AccessControl1Activity",
+      "jakhar.aseem.diva.AccessControl2Activity",
+      "jakhar.aseem.diva.AccessControl3Activity",
+      "jakhar.aseem.diva.AccessControl3NotesActivity",
+      "jakhar.aseem.diva.BuildConfig",
+      "jakhar.aseem.diva.DivaJni",
+      "jakhar.aseem.diva.Hardcode2Activity",
+      "jakhar.aseem.diva.HardcodeActivity",
+      "jakhar.aseem.diva.InputValidation2URISchemeActivity",
+      "jakhar.aseem.diva.InputValidation3Activity",
+      "jakhar.aseem.diva.InsecureDataStorage1Activity",
+      "jakhar.aseem.diva.InsecureDataStorage2Activity",
+      "jakhar.aseem.diva.InsecureDataStorage3Activity",
+      "jakhar.aseem.diva.InsecureDataStorage4Activity",
+      "jakhar.aseem.diva.LogActivity",
+      "jakhar.aseem.diva.MainActivity",
+      "jakhar.aseem.diva.NotesProvider$DBHelper",
+      "jakhar.aseem.diva.NotesProvider",
+      "jakhar.aseem.diva.R$anim",
+      "jakhar.aseem.diva.R$attr",
+      "jakhar.aseem.diva.R$bool",
+      "jakhar.aseem.diva.R$color",
+      "jakhar.aseem.diva.R$dimen",
+      "jakhar.aseem.diva.R$drawable",
+      "jakhar.aseem.diva.R$id",
+      "jakhar.aseem.diva.R$integer",
+      "jakhar.aseem.diva.R$layout",
+      "jakhar.aseem.diva.R$menu",
+      "jakhar.aseem.diva.R$mipmap",
+      "jakhar.aseem.diva.R$string",
+      "jakhar.aseem.diva.R$style",
+      "jakhar.aseem.diva.R$styleable",
+      "jakhar.aseem.diva.R",
+      "jakhar.aseem.diva.SQLInjectionActivity"
+    ],
+    "urls": [
+      "http://payatu.com"
+    ],
+    "native_libraries": [
+      "lib/mips/libdivajni.so",
+      "lib/armeabi-v7a/libdivajni.so",
+      "lib/x86_64/libdivajni.so",
+      "lib/x86/libdivajni.so",
+      "lib/arm64-v8a/libdivajni.so",
+      "lib/mips64/libdivajni.so",
+      "lib/armeabi/libdivajni.so"
+    ]
+  },
+  "findings": [
+    {
+      "id": "YZ-001",
+      "type": "Secret / API Key hardcodée",
+      "severity": "High",
+      "location": "classes.dex / APICredsActivity.java",
+      "evidence": "Chaînes détectées: \"API User name: diva\" et \"API Key: [MASQUÉ]\"",
+      "description": "Une clé API pédagogique est présente directement dans le code/les chaînes compilées de l’application. La valeur réelle est volontairement masquée.",
+      "impact": "Extraction possible de la clé depuis l’APK par analyse statique, puis réutilisation hors de l’application.",
+      "remediation": "Ne jamais stocker de clé API sensible dans l’APK; utiliser un backend, des jetons courts, et une validation côté serveur."
+    },
+    {
+      "id": "YZ-002",
+      "type": "Identifiants / données utilisateurs hardcodés",
+      "severity": "High",
+      "location": "classes.dex / SQLInjectionActivity.java",
+      "evidence": "INSERT INTO sqliuser VALUES (... mots de passe et cartes de crédit [MASQUÉ])",
+      "description": "Des données utilisateur de démonstration, incluant mots de passe et numéros de carte, sont insérées en dur dans une base SQLite locale. Les valeurs sont masquées dans le livrable.",
+      "impact": "Une personne qui extrait l’APK peut lire les données de test et comprendre la structure des données sensibles.",
+      "remediation": "Éviter les données sensibles dans le code; utiliser des jeux de données factices non sensibles et retirer les valeurs réelles avant publication."
+    },
+    {
+      "id": "YZ-003",
+      "type": "SQL Injection potentielle",
+      "severity": "Medium",
+      "location": "classes.dex / SQLInjectionActivity.java",
+      "evidence": "Présence des chaînes \"Diva-sqli\", \"Failed query:\" et table SQLite sqliuser(user,password,credit_card)",
+      "description": "L’application contient un module pédagogique lié à l’injection SQL. La construction de requêtes depuis une entrée utilisateur doit être vérifiée dynamiquement.",
+      "impact": "Risque de lecture non autorisée de plusieurs enregistrements si une entrée utilisateur est concaténée dans une requête SQL.",
+      "remediation": "Utiliser des requêtes paramétrées, SQLiteStatement/selectionArgs, et valider strictement les entrées."
+    },
+    {
+      "id": "YZ-004",
+      "type": "Content Provider exposé / notes",
+      "severity": "Medium",
+      "location": "classes.dex / NotesProvider ; URI content://jakhar.aseem.diva.provider.notesprovider/notes",
+      "evidence": "URI détectée: content://jakhar.aseem.diva.provider.notesprovider/notes",
+      "description": "Un Content Provider de notes est présent et peut être une surface d’exposition si déclaré exporté ou mal protégé.",
+      "impact": "Risque d’accès externe aux notes si le provider est exporté sans permission suffisante.",
+      "remediation": "Déclarer android:exported=\"false\" si l’accès externe n’est pas nécessaire, ou protéger par permissions/signature-level."
+    },
+    {
+      "id": "YZ-005",
+      "type": "Composants accessibles par intent",
+      "severity": "Medium",
+      "location": "classes.dex / APICredsActivity, APICreds2Activity",
+      "evidence": "Actions détectées: jakhar.aseem.diva.action.VIEW_CREDS et jakhar.aseem.diva.action.VIEW_CREDS2",
+      "description": "Des actions d’intent peuvent permettre d’ouvrir des activités sensibles si elles sont exportées ou mal contrôlées.",
+      "impact": "Un autre composant/app pourrait tenter d’accéder à des écrans affichant des credentials.",
+      "remediation": "Limiter l’export des activités, vérifier l’appelant, exiger une authentification et éviter d’afficher des secrets côté client."
+    },
+    {
+      "id": "YZ-006",
+      "type": "Bibliothèques natives embarquées",
+      "severity": "Info",
+      "location": "lib/*/libdivajni.so",
+      "evidence": "libdivajni.so présent pour armeabi, armeabi-v7a, arm64-v8a, x86, x86_64, mips, mips64",
+      "description": "L’application contient une bibliothèque native JNI. Cela nécessite une analyse complémentaire si le lab inclut le natif.",
+      "impact": "Le code natif peut contenir de la logique sensible ou des chaînes non visibles uniquement dans les classes Java.",
+      "remediation": "Analyser les bibliothèques natives séparément et éviter d’y stocker des secrets."
+    },
+    {
+      "id": "YZ-007",
+      "type": "Signature debug",
+      "severity": "Low",
+      "location": "META-INF/CERT.RSA",
+      "evidence": "Certificat: CN=Android Debug, O=Android, C=US ; SHA256 35:D7:F7:AD:...:58:40",
+      "description": "L’APK est signé avec un certificat Android Debug. Pour une application pédagogique c’est attendu, mais pas adapté à une production.",
+      "impact": "Indique un build de test; une app de production signée debug serait un risque de chaîne de livraison.",
+      "remediation": "Signer les builds de production avec une clé release protégée et un processus de publication contrôlé."
+    },
+    {
+      "id": "YZ-008",
+      "type": "URL hardcodée",
+      "severity": "Low",
+      "location": "classes.dex / ressources",
+      "evidence": "URL détectée: http://payatu.com",
+      "description": "Une URL HTTP est présente dans l’application. Elle doit être contextualisée pour savoir si elle est utilisée fonctionnellement.",
+      "impact": "Si utilisée pour des communications applicatives, HTTP peut exposer le trafic à l’interception.",
+      "remediation": "Utiliser HTTPS et configurer une Network Security Config stricte."
+    }
+  ],
+  "generated_at": "2026-05-05T18:30:54.586951Z"
+}

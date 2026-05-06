@@ -1,0 +1,104 @@
+{
+  "tool": "BeVigil",
+  "source_url": "https://bevigil.com/report/jakhar.aseem.diva",
+  "export_note": "JSON reconstitué à partir des informations visibles publiquement sur la page du rapport BeVigil.",
+  "app": {
+    "name": "Diva",
+    "package": "jakhar.aseem.diva",
+    "version": "1.0",
+    "security_rating": {
+      "score": 8.2,
+      "label": "GOOD"
+    }
+  },
+  "summary": {
+    "manifest_scanner": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "resilience": 0
+    },
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "low": 0,
+      "info": 0,
+      "resilience": 0
+    },
+    "strings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 6,
+      "info": 0,
+      "resilience": 0
+    },
+    "assets": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 4,
+      "info": 0,
+      "resilience": 0
+    }
+  },
+  "issues": [
+    {
+      "category": "vulnerabilities",
+      "title": "Non-parameterized SQL Query",
+      "severity": "MEDIUM",
+      "count": 2,
+      "location": "sources/jakhar/aseem/diva/SQLInjectionActivity.java"
+    },
+    {
+      "category": "strings",
+      "title": "Possible Secret Detected",
+      "severity": "LOW",
+      "count": 6,
+      "location": "resources/res/values/strings.xml"
+    },
+    {
+      "category": "assets",
+      "title": "URL",
+      "severity": "LOW",
+      "count": 3,
+      "location": "resources/res/values/strings.xml"
+    },
+    {
+      "category": "assets",
+      "title": "File path",
+      "severity": "LOW",
+      "count": 1,
+      "location": null
+    }
+  ],
+  "malwares": {
+    "count": 0
+  },
+  "apkid": {
+    "count": 1
+  },
+  "permissions_summary": {
+    "safe": 1,
+    "risky": 2,
+    "dangerous": 0
+  },
+  "trackers": {
+    "count": 0
+  },
+  "third_party_libraries": {
+    "count": 3,
+    "items": [
+      "Android Support Library",
+      "Android Support v4",
+      "Android Support v7"
+    ]
+  },
+  "contact": {
+    "website": "NA",
+    "email": "NA"
+  }
+}

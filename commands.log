@@ -1,0 +1,7 @@
+﻿# Log des commandes exécutées - 2026-05-05 15:39:06
+mkdir 00-scope, 01-bevigil, 02-yaazhini, 03-triage, 04-report
+Copy-Item -Path '[chemin_vers_apk]\application_pedagogique.apk' -Destination '00-scope\'
+Created targets.txt with authorized domains
+Exported BeVigil results to 01-bevigil\bevigil_export.json
+Updated BeVigil version in analyse_info.txt
+Created bevigil_notes.md template
